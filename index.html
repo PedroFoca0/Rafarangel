@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Monte sua rotina personalizada de Pilates com Rafaela Rangel: diagnóstico, exercícios adaptados ao seu corpo e acompanhamento da prática." />
+  <meta name="theme-color" content="#110d14" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f472b6'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23160912'%3ERR%3C/text%3E%3C/svg%3E" />
   <title>Rafaela Rangel Pilates — Rotina Personalizada</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +31,15 @@
       outline: none;
       border-color: #f472b6;
       box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.2);
+    }
+    .pain-check {
+      accent-color: #f472b6;
+      width: 1rem;
+      height: 1rem;
+    }
+    .pain-option:has(input:checked) {
+      border-color: #f472b6;
+      background-color: #24162b;
     }
     .tab-active {
       background-color: #f472b6;
@@ -55,6 +67,13 @@
     }
     .animate-fade-up {
       animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #f472b6;
+      outline-offset: 2px;
     }
   </style>
 </head>
@@ -147,18 +166,30 @@
 
         <!-- Campo 4: Histórico de dor / sensibilidade -->
         <div>
-          <label for="input-pain" class="block text-[11px] font-bold uppercase tracking-wider text-[#b8a8c7] mb-2">
-            Sensibilidade / histórico corporal
-          </label>
-          <select
-            id="input-pain"
-            class="input-surface w-full rounded-xl px-4 py-3 text-sm transition cursor-pointer"
-          >
-            <option value="nenhuma">Nenhuma limitação atual</option>
-            <option value="lombar">Lombar sensível / rigidez na coluna</option>
-            <option value="cervical">Cervical ou ombros tensionados</option>
-            <option value="joelho">Joelhos ou punhos sensíveis</option>
-          </select>
+          <fieldset>
+            <legend class="block text-[11px] font-bold uppercase tracking-wider text-[#b8a8c7] mb-2">
+              Sensibilidade / histórico corporal
+            </legend>
+            <p class="text-xs text-[#b8a8c7] mb-2.5">Marque todas que se aplicam.</p>
+            <div class="space-y-2">
+              <label class="pain-option flex items-center gap-2.5 rounded-xl border border-[#352840] bg-[#120e17] px-3.5 py-2.5 text-sm cursor-pointer transition">
+                <input type="checkbox" name="pain" value="nenhuma" id="input-pain-nenhuma" class="pain-check shrink-0" checked />
+                <span>Nenhuma limitação atual</span>
+              </label>
+              <label class="pain-option flex items-center gap-2.5 rounded-xl border border-[#352840] bg-[#120e17] px-3.5 py-2.5 text-sm cursor-pointer transition">
+                <input type="checkbox" name="pain" value="lombar" id="input-pain-lombar" class="pain-check shrink-0" />
+                <span>Lombar sensível / rigidez na coluna</span>
+              </label>
+              <label class="pain-option flex items-center gap-2.5 rounded-xl border border-[#352840] bg-[#120e17] px-3.5 py-2.5 text-sm cursor-pointer transition">
+                <input type="checkbox" name="pain" value="cervical" id="input-pain-cervical" class="pain-check shrink-0" />
+                <span>Cervical ou ombros tensionados</span>
+              </label>
+              <label class="pain-option flex items-center gap-2.5 rounded-xl border border-[#352840] bg-[#120e17] px-3.5 py-2.5 text-sm cursor-pointer transition">
+                <input type="checkbox" name="pain" value="joelho" id="input-pain-joelho" class="pain-check shrink-0" />
+                <span>Joelhos ou punhos sensíveis</span>
+              </label>
+            </div>
+          </fieldset>
         </div>
 
         <!-- Campo 5: Frequência / Dia principal -->
@@ -174,7 +205,7 @@
             <option value="Terça e Quinta">Terça e Quinta</option>
             <option value="Sábado">Sábado</option>
             <option value="Domingo">Domingo</option>
-            <option value="Diária (15–20 min)">Diária (15–20 min)</option>
+            <option value="Diária (rotina curta)">Diária (rotina curta)</option>
           </select>
         </div>
 
@@ -223,6 +254,22 @@
             <span>🌸</span>
             <span>Concluídas: <strong id="summary-completed" class="text-[#f472b6]">0 práticas</strong></span>
           </div>
+          <div class="flex items-center gap-1.5 text-[#e2d9eb] font-medium">
+            <span>⏱️</span>
+            <span>Duração estimada: <strong id="summary-duration" class="text-white">—</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer de Sessão -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 shadow-xl flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#b8a8c7]">Tempo da sessão</p>
+          <span id="timer-display" class="text-2xl font-extrabold text-white tabular-nums">00:00</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-timer-toggle" type="button" class="rounded-xl bg-[#f472b6] hover:bg-[#ec4899] text-[#160912] font-extrabold text-xs sm:text-sm px-4 py-2.5 transition cursor-pointer">Iniciar</button>
+          <button id="btn-timer-reset" type="button" class="rounded-xl bg-[#24162b] hover:bg-[#321e3c] border border-[#4a2854] text-[#f472b6] font-bold text-xs sm:text-sm px-4 py-2.5 transition cursor-pointer">Zerar</button>
         </div>
       </div>
 
@@ -231,9 +278,11 @@
         <p class="text-[11px] font-bold uppercase tracking-widest text-[#b8a8c7] mb-2.5">
           Qual é o foco de hoje, Rafaela?
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Foco da prática">
           <button
             type="button"
+            role="tab"
+            aria-selected="true"
             data-tab="forca"
             class="tab-btn tab-active rounded-xl px-3.5 py-2.5 text-xs sm:text-sm transition cursor-pointer text-center"
           >
@@ -241,6 +290,8 @@
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected="false"
             data-tab="mobilidade"
             class="tab-btn tab-inactive rounded-xl px-3.5 py-2.5 text-xs sm:text-sm transition cursor-pointer text-center"
           >
@@ -248,12 +299,20 @@
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected="false"
             data-tab="respiracao"
             class="tab-btn tab-inactive rounded-xl px-3.5 py-2.5 text-xs sm:text-sm transition cursor-pointer text-center"
           >
             🌬️ Descompressão
           </button>
         </div>
+      </div>
+
+      <!-- Info da rotina e progresso -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p id="routine-info" class="text-xs sm:text-sm text-[#b8a8c7]"></p>
+        <p id="exercise-progress" class="text-xs sm:text-sm font-bold text-[#f472b6]"></p>
       </div>
 
       <!-- Lista de Exercícios -->
@@ -279,11 +338,34 @@
   <!-- Toast de Feedback -->
   <div
     id="toast"
+    role="status"
+    aria-live="polite"
     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden rounded-xl bg-[#27172b] border border-[#f472b6]/50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#fce7f3] shadow-2xl"
   ></div>
 
   <script>
-    const STORAGE_KEY = 'rafaela_rangel_pilates_v1';
+    const STORAGE_KEY = 'rafaela_rangel_pilates_v2';
+    const STORAGE_KEY_V1 = 'rafaela_rangel_pilates_v1';
+
+    // IDs de vídeos curados da Rafaela — PREENCHER APENAS COM LINKS VERIFICADOS.
+    // Não invente IDs: sem ID, o app mostra "Buscar vídeo no YouTube" (busca, não vídeo curado).
+    // Depois de verificar um vídeo no YouTube, preencha aqui, ex.:
+    // VIDEO_IDS['The Hundred (Cem) no Mat'] = 'ID_VERIFICADO';
+    // O campo videoId de cada exercício também aceita o ID curado (null = sem vídeo curado).
+    const VIDEO_IDS = {};
+
+    // Adaptação genérica (fallback) quando o exercício não tem adaptação específica
+    // para a dor informada. Não é orientação médica: é só uma versão mais suave.
+    const GENERIC_ADAPTATIONS = {
+      lombar: 'Versão suave: reduza a amplitude, mantenha a pelve neutra e evite arquear ou hiperextender a lombar. Movimente-se devagar.',
+      cervical: 'Versão suave: mantenha a cabeça apoiada quando possível, relaxe os ombros longe das orelhas e reduza a amplitude do pescoço.',
+      joelho: 'Versão suave: reduza a flexão dos joelhos, apoie-se nos antebraços quando possível e evite pressão nos joelhos e punhos.'
+    };
+
+    const DAILY_DAY_LABEL = 'Diária (rotina curta)';
+    // Rótulo antigo, só para migrar estados salvos antes desta mudança.
+    const DAILY_DAY_LABEL_OLD = 'Diária (15–20 min)';
+    const DAILY_MAX_EXERCISES = 3;
 
     const GOAL_LABELS = {
       core: 'Core & Postura (Estabilidade e alinhamento)',
@@ -305,12 +387,31 @@
       joelho: '🛡️ Adaptação ativa para joelhos/punhos: uso de antebraços no apoio e menor flexão articular.'
     };
 
+    // Sensibilidades que podem ser combinadas. 'nenhuma' não é uma dor:
+    // é só o estado sem nenhuma marcada.
+    const PAIN_OPTIONS = ['lombar', 'cervical', 'joelho'];
+    const PAIN_SHORT = {
+      lombar: 'Lombar',
+      cervical: 'Cervical',
+      joelho: 'Joelho / punhos'
+    };
+
+    // Aceita o formato antigo (string única) e o novo (array), para migrar
+    // estados salvos sem perder a escolha da pessoa.
+    function normalizePains(value) {
+      const list = Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []);
+      return [...new Set(list.filter((v) => PAIN_OPTIONS.includes(v)))];
+    }
+
     const EXERCISES_DB = {
       casa: {
         forca: [
           {
             reps: '3× 8 respirações',
             name: 'The Hundred (Cem) no Mat',
+            goals: ['core', 'forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Ative o abdômen profundo, bombeie os braços ao lado do corpo inspirando em 5 tempos e expirando em 5 tempos.',
             query: 'pilates the hundred exercicio como fazer',
             adaptations: {
@@ -329,12 +430,18 @@
           {
             reps: '3× 10 repetições',
             name: 'Shoulder Bridge (Ponte Articulada)',
+            goals: ['core', 'forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Eleve o quadril vértebra por vértebra na expiração, ativando glúteos e posteriores sem arquear a região lombar.',
             query: 'pilates shoulder bridge ponte exercicio'
           },
           {
             reps: '3× 8 por lado',
             name: 'Single Leg Stretch (Estiramento Alternado)',
+            goals: ['core', 'forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Alterne a extensão das pernas mantendo o tronco estável e a respiração contínua no ritmo do movimento.',
             query: 'pilates single leg stretch exercicio',
             adaptations: {
@@ -353,6 +460,9 @@
           {
             reps: '2× 35 seg',
             name: 'Prancha Isométrica de Controle',
+            goals: ['forca', 'core'],
+            minutes: 2,
+            videoId: null,
             desc: 'Alinhe ombros, quadril e tornozelos empurrando o chão para longe e sustentando o centro ativo.',
             query: 'pilates prancha isometrica alinhamento',
             adaptations: {
@@ -368,6 +478,9 @@
           {
             reps: '3× 6 respirações',
             name: 'Cat-Cow (Gato e Vaca Articulado)',
+            goals: ['flex', 'alivio'],
+            minutes: 3,
+            videoId: null,
             desc: 'Mobilize toda a coluna alternando flexão e extensão suave no ritmo da inspiração e expiração.',
             query: 'pilates cat cow mobilidade coluna',
             adaptations: {
@@ -381,18 +494,27 @@
           {
             reps: '3× 8 repetições',
             name: 'Spine Stretch Forward (Alongamento Axial)',
+            goals: ['flex', 'alivio'],
+            minutes: 3,
+            videoId: null,
             desc: 'Sentada com a coluna longa, articule o tronco à frente como se passasse por cima de uma bola imaginária.',
             query: 'pilates spine stretch forward'
           },
           {
             reps: '2× 6 por lado',
             name: 'Spine Twist (Rotação Torácica)',
+            goals: ['flex', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Gire o tronco mantendo a bacia imóvel e os ombros relaxados, crescendo o topo da cabeça em direção ao teto.',
             query: 'pilates spine twist rotacao'
           },
           {
             reps: '2× 8 por lado',
             name: 'Side Kick Series (Elevação Lateral)',
+            goals: ['forca', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Deitada de lado com o tronco alinhado, eleve e controle a perna superior trabalhando estabilidade lateral do quadril.',
             query: 'pilates side kick series'
           }
@@ -401,18 +523,27 @@
           {
             reps: '4 min • Lento',
             name: 'Respiração Costal Pilates',
+            goals: ['alivio', 'core'],
+            minutes: 4,
+            videoId: null,
             desc: 'Mãos nas laterais das costelas: inspire expandindo lateralmente e expire fechando as costelas com leve ativação pélvica.',
             query: 'respiracao pilates lateral costal'
           },
           {
             reps: '2× 8 repetições',
             name: 'Pelvic Curl (Basculação Pélvica)',
+            goals: ['alivio', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Movimento sutil de encaixe e retorno da pelve no colchonete para soltar a tensão da base da coluna.',
             query: 'pilates pelvic curl exercicio'
           },
           {
             reps: '2× 45 seg',
             name: 'Child’s Pose com Respiração Profunda',
+            goals: ['alivio', 'flex'],
+            minutes: 2,
+            videoId: null,
             desc: 'Relaxe o tronco sobre as coxas alongando os braços à frente e direcionando o ar para a região dorsal.',
             query: 'postura da crianca alongamento lombar pilates',
             adaptations: {
@@ -430,12 +561,18 @@
           {
             reps: '3× 10 repetições',
             name: 'Bridge com Bola ou Anel entre os Joelhos',
+            goals: ['forca', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Pressione suavemente a bola ou o magic circle ao subir o quadril, potencializando adutores, glúteos e assoalho pélvico.',
             query: 'pilates ponte com bola entre os joelhos'
           },
           {
             reps: '3× 10 repetições',
             name: 'Roll Up com Faixa Elástica',
+            goals: ['forca', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Passe a faixa nos pés e articule a subida vértebra por vértebra com controle total na descida.',
             query: 'pilates roll up com faixa elastica',
             adaptations: {
@@ -449,12 +586,18 @@
           {
             reps: '3× 12 por lado',
             name: 'Remada Sentada com Faixa Elástica',
+            goals: ['forca', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Puxe a faixa mantendo escápulas conectadas e coluna longa, fortalecendo costas e postura.',
             query: 'pilates remada faixa elastica postura'
           },
           {
             reps: '3× 10 repetições',
             name: 'Pressionamento de Anel (Magic Circle) no Peito',
+            goals: ['forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Com os cotovelos abertos, comprima o anel na expiração ativando peitoral, ombros e estabilidade do tronco.',
             query: 'pilates magic circle exercicios bracos'
           }
@@ -463,12 +606,18 @@
           {
             reps: '3× 8 por lado',
             name: 'Mermaid (Sereia) na Bola Suíça',
+            goals: ['flex', 'alivio'],
+            minutes: 3,
+            videoId: null,
             desc: 'Incline o tronco lateralmente apoiado na bola para abrir toda a cadeia lateral e melhorar a respiração.',
             query: 'pilates mermaid bola suica'
           },
           {
             reps: '3× 10 repetições',
             name: 'Extensão Torácica sobre a Overball',
+            goals: ['flex', 'alivio'],
+            minutes: 3,
+            videoId: null,
             desc: 'Posicione a bola pequena entre as escápulas e abra o peito suavemente para combater a postura cifótica.',
             query: 'pilates extensao toracica overball',
             adaptations: {
@@ -482,6 +631,9 @@
           {
             reps: '2× 8 por perna',
             name: 'Leg Circles com Faixa Elástica',
+            goals: ['flex', 'forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Desenhe círculos controlados no ar com o pé preso na faixa, soltando o quadril sem balançar a pelve.',
             query: 'pilates leg circles faixa elastica'
           }
@@ -490,18 +642,27 @@
           {
             reps: '3 min • Contínuo',
             name: 'Liberação Miofascial Plantar com Bolinha',
+            goals: ['alivio', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Role uma bolinha sob a planta dos pés em pé ou sentada para destravar a cadeia posterior inteira.',
             query: 'liberacao miofascial pes bolinha pilates'
           },
           {
             reps: '2× 45 seg',
             name: 'Alongamento de Posterior com Faixa',
+            goals: ['alivio', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Deitada, eleve uma perna com a faixa no pé e respire fundo relaxando os ombros no chão.',
             query: 'alongamento posterior faixa elastica pilates'
           },
           {
             reps: '2× 6 respirações',
             name: 'Abertura Peitoral no Rolo / Bola',
+            goals: ['alivio', 'flex'],
+            minutes: 2,
+            videoId: null,
             desc: 'Deite ao longo do rolo ou apoie sobre a bola abrindo os braços em cruz e soltando a tensão escapular.',
             query: 'pilates abertura peitoral rolo espuma'
           }
@@ -512,6 +673,9 @@
           {
             reps: '3× 10 repetições',
             name: 'Footwork Series no Reformer',
+            goals: ['forca', 'core'],
+            minutes: 4,
+            videoId: null,
             desc: 'Empurre o carrinho alinhando joelhos e tornozelos em paralelo, V-position e calcanhares com controle de retorno.',
             query: 'pilates reformer footwork series',
             adaptations: {
@@ -525,18 +689,27 @@
           {
             reps: '3× 8 repetições',
             name: 'Hundred / Arm Work nas Alças do Reformer',
+            goals: ['forca', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Puxe as alças mantendo os ombros encaixados e o carrinho estável usando a força do powerhouse.',
             query: 'pilates reformer hundred alcas'
           },
           {
             reps: '3× 8 repetições',
             name: 'Roll Down na Barra do Cadillac',
+            goals: ['forca', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Segure a barra torre e articule a descida e subida da coluna com assistência das molas.',
             query: 'pilates cadillac roll down bar'
           },
           {
             reps: '3× 8 por lado',
             name: 'Pump One Leg na Wunda Chair',
+            goals: ['forca', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Controle a descida e subida do pedal mantendo a pelve nivelada e o tronco erguido.',
             query: 'pilates wunda chair pump one leg'
           }
@@ -545,18 +718,27 @@
           {
             reps: '3× 6 por lado',
             name: 'Mermaid no Reformer',
+            goals: ['flex', 'alivio'],
+            minutes: 3,
+            videoId: null,
             desc: 'Empurre o carrinho lateralmente crescendo o braço oposto para descomprimir costelas e quadrado lombar.',
             query: 'pilates reformer mermaid'
           },
           {
             reps: '3× 8 repetições',
             name: 'Swan na Chair ou Barrel',
+            goals: ['flex', 'forca'],
+            minutes: 3,
+            videoId: null,
             desc: 'Promova extensão torácica fluida com apoio das mãos no pedal ou arco do barrel sem comprimir a lombar.',
             query: 'pilates swan wunda chair'
           },
           {
             reps: '3× 8 repetições',
             name: 'Elephant (Elefante) no Reformer',
+            goals: ['forca', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Com os calcanhares na ombreira, empurre o carrinho usando os posteriores e a articulação do quadril.',
             query: 'pilates reformer elephant exercicio'
           }
@@ -565,18 +747,27 @@
           {
             reps: '3× 6 respirações',
             name: 'Feet in Straps (Leg Circles no Reformer)',
+            goals: ['alivio', 'flex'],
+            minutes: 3,
+            videoId: null,
             desc: 'Com os pés nas alças, desenhe círculos amplos e suaves deixando o peso das molas descomprimir o quadril.',
             query: 'pilates reformer feet in straps leg circles'
           },
           {
             reps: '2× 6 respirações',
             name: 'Breathing no Cadillac (Trapézio)',
+            goals: ['alivio', 'core'],
+            minutes: 3,
+            videoId: null,
             desc: 'Eleve o quadril enquanto empurra a barra para baixo com as mãos, sincronizando respiração profunda e extensão.',
             query: 'pilates cadillac breathing exercicio'
           },
           {
             reps: '2× 40 seg',
             name: 'Eve’s Lunge (Alongamento de Psoas no Reformer)',
+            goals: ['alivio', 'flex'],
+            minutes: 2,
+            videoId: null,
             desc: 'Um pé no chão e outro no carrinho para abrir a frente do quadril com suavidade após a prática.',
             query: 'pilates reformer eves lunge'
           }
@@ -588,9 +779,15 @@
       name: 'Rafaela Rangel',
       goal: 'core',
       place: 'casa',
-      pain: 'nenhuma',
+      pains: [],
       day: 'Segunda e Quarta',
       completedCount: 0,
+      // Datas ISO (AAAA-MM-DD) das práticas concluídas. completedCount é o total
+      // histórico; em dados migrados da v1 ele pode ser maior que completedDates.length,
+      // porque a v1 só guardava a contagem, sem datas.
+      completedDates: [],
+      // Exercícios feitos nesta rotina, chave "local:aba:nome".
+      doneExercises: {},
       activeTab: 'forca'
     };
 
@@ -602,7 +799,7 @@
     const inputName = document.getElementById('input-name');
     const inputGoal = document.getElementById('input-goal');
     const inputPlace = document.getElementById('input-place');
-    const inputPain = document.getElementById('input-pain');
+    const painCheckboxes = Array.from(document.querySelectorAll('input[name="pain"]'));
     const inputDay = document.getElementById('input-day');
 
     const summaryGreeting = document.getElementById('summary-greeting');
@@ -611,6 +808,12 @@
     const summaryAdaptationBanner = document.getElementById('summary-adaptation-banner');
     const summaryDay = document.getElementById('summary-day');
     const summaryCompleted = document.getElementById('summary-completed');
+    const summaryDuration = document.getElementById('summary-duration');
+    const routineInfo = document.getElementById('routine-info');
+    const exerciseProgress = document.getElementById('exercise-progress');
+    const timerDisplay = document.getElementById('timer-display');
+    const btnTimerToggle = document.getElementById('btn-timer-toggle');
+    const btnTimerReset = document.getElementById('btn-timer-reset');
     const exerciseList = document.getElementById('exercise-list');
     const btnCompleteWorkout = document.getElementById('btn-complete-workout');
     const tabButtons = document.querySelectorAll('.tab-btn');
@@ -635,27 +838,83 @@
       }
     }
 
+    function getSelectedPains() {
+      return normalizePains(
+        painCheckboxes.filter((cb) => cb.checked).map((cb) => cb.value)
+      );
+    }
+
+    function setPainCheckboxes(pains) {
+      const selected = normalizePains(pains);
+      painCheckboxes.forEach((cb) => {
+        cb.checked = cb.value === 'nenhuma' ? selected.length === 0 : selected.includes(cb.value);
+      });
+    }
+
+    // "Nenhuma limitação" é exclusiva: marcá-la desmarca as dores e vice-versa.
+    painCheckboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (!cb.checked) return;
+        if (cb.value === 'nenhuma') {
+          painCheckboxes.forEach((other) => { if (other !== cb) other.checked = false; });
+        } else {
+          const noneBox = document.getElementById('input-pain-nenhuma');
+          if (noneBox) noneBox.checked = false;
+        }
+      });
+    });
+
+    function normalizeState(parsed) {
+      const dates = Array.isArray(parsed.completedDates)
+        ? parsed.completedDates.filter((d) => typeof d === 'string')
+        : [];
+      const count = Number.isFinite(parsed.completedCount) ? parsed.completedCount : 0;
+      return {
+        name: parsed.name,
+        goal: GOAL_LABELS[parsed.goal] ? parsed.goal : 'core',
+        place: PLACE_BADGES[parsed.place] ? parsed.place : 'casa',
+        pains: normalizePains(parsed.pains !== undefined ? parsed.pains : parsed.pain),
+        day: parsed.day === DAILY_DAY_LABEL_OLD ? DAILY_DAY_LABEL : (parsed.day || 'Segunda e Quarta'),
+        // Preserva a contagem da v1; completedDates passa a registrar as novas práticas.
+        completedCount: Math.max(count, dates.length),
+        completedDates: dates,
+        doneExercises: parsed.doneExercises && typeof parsed.doneExercises === 'object' ? parsed.doneExercises : {},
+        activeTab: ['forca', 'mobilidade', 'respiracao'].includes(parsed.activeTab) ? parsed.activeTab : 'forca'
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.name === 'string' && parsed.name.trim() !== '') {
-          state = {
-            name: parsed.name,
-            goal: GOAL_LABELS[parsed.goal] ? parsed.goal : 'core',
-            place: PLACE_BADGES[parsed.place] ? parsed.place : 'casa',
-            pain: PAIN_LABELS.hasOwnProperty(parsed.pain) ? parsed.pain : 'nenhuma',
-            day: parsed.day || 'Segunda e Quarta',
-            completedCount: Number.isFinite(parsed.completedCount) ? parsed.completedCount : 0,
-            activeTab: ['forca', 'mobilidade', 'respiracao'].includes(parsed.activeTab) ? parsed.activeTab : 'forca'
-          };
-          return true;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.name === 'string' && parsed.name.trim() !== '') {
+            state = normalizeState(parsed);
+            return true;
+          }
+        }
+        // Migração v1 -> v2: preserva nome/objetivo/local/dor/dia/contagem.
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) {
+          const parsed = JSON.parse(rawV1);
+          if (parsed && typeof parsed.name === 'string' && parsed.name.trim() !== '') {
+            state = normalizeState(parsed);
+            saveState();
+            return true;
+          }
         }
       } catch (err) {
         return false;
       }
       return false;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function isTodayCompleted() {
+      return state.completedDates.includes(todayISO());
     }
 
     function getDefaultTabForGoal(goal) {
@@ -664,53 +923,153 @@
       return 'forca';
     }
 
-    function renderExercises() {
+    function getExerciseMinutes(item) {
+      return Number.isFinite(item.minutes) ? item.minutes : 3;
+    }
+
+    // Lista visível de uma aba: ordenada pelo objetivo e, na rotina diária, curta.
+    function visibleExercisesFor(tab) {
       const placeExercises = EXERCISES_DB[state.place] || EXERCISES_DB.casa;
-      const list = placeExercises[state.activeTab] || placeExercises.forca;
+      const rawList = placeExercises[tab] || placeExercises.forca;
+      const sorted = rawList
+        .map((item, originalIndex) => ({ item, originalIndex }))
+        .sort((a, b) => {
+          const aMatch = (a.item.goals || []).includes(state.goal) ? 0 : 1;
+          const bMatch = (b.item.goals || []).includes(state.goal) ? 0 : 1;
+          return aMatch - bMatch || a.originalIndex - b.originalIndex;
+        })
+        .map((entry) => entry.item);
+      const isDaily = state.day === DAILY_DAY_LABEL;
+      return isDaily ? sorted.slice(0, DAILY_MAX_EXERCISES) : sorted;
+    }
+
+    function totalMinutes(list) {
+      return list.reduce((sum, item) => sum + getExerciseMinutes(item), 0);
+    }
+
+    function updateCompleteButton() {
+      if (isTodayCompleted()) {
+        btnCompleteWorkout.disabled = true;
+        btnCompleteWorkout.textContent = 'Prática de hoje já registrada ✓';
+        btnCompleteWorkout.classList.add('opacity-60', 'cursor-not-allowed');
+      } else {
+        btnCompleteWorkout.disabled = false;
+        btnCompleteWorkout.textContent = '✓ Marcar prática de hoje como feita';
+        btnCompleteWorkout.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    // Com várias sensibilidades, vale a primeira adaptação específica encontrada
+    // (na ordem marcada); se nenhuma existir, a primeira adaptação genérica.
+    function resolveAdaptation(item) {
+      for (const pain of state.pains) {
+        if (item.adaptations && item.adaptations[pain]) {
+          return { type: 'specific', pain, data: item.adaptations[pain] };
+        }
+      }
+      for (const pain of state.pains) {
+        if (GENERIC_ADAPTATIONS[pain]) {
+          return { type: 'generic', pain, desc: GENERIC_ADAPTATIONS[pain] };
+        }
+      }
+      return null;
+    }
+
+    function renderExercises() {
+      const list = visibleExercisesFor(state.activeTab);
+      const isDaily = state.day === DAILY_DAY_LABEL;
+      const minutes = totalMinutes(list);
 
       exerciseList.innerHTML = '';
+      let doneCount = 0;
 
       list.forEach((item, index) => {
-        const adapted = item.adaptations && item.adaptations[state.pain] ? item.adaptations[state.pain] : null;
-        const finalName = adapted ? adapted.name : item.name;
-        const finalDesc = adapted ? adapted.desc : item.desc;
-        const finalQuery = adapted ? adapted.query : item.query;
-        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(finalQuery)}`;
+        const adaptation = resolveAdaptation(item);
+        const specific = adaptation && adaptation.type === 'specific' ? adaptation.data : null;
+        const generic = adaptation && adaptation.type === 'generic' ? adaptation.desc : null;
+        const adaptationPain = adaptation ? adaptation.pain : null;
+        const finalName = specific ? specific.name : (generic ? `${item.name} — versão suave` : item.name);
+        const finalDesc = specific ? specific.desc : (generic ? generic : item.desc);
+        const finalQuery = specific ? specific.query : item.query;
+        // Vídeo curado só quando houver ID verificado; senão, busca honesta no YouTube.
+        const videoId = item.videoId || VIDEO_IDS[item.name] || VIDEO_IDS[finalName] || null;
+        const ytUrl = videoId
+          ? `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
+          : `https://www.youtube.com/results?search_query=${encodeURIComponent(finalQuery)}`;
+        const videoLabel = videoId ? 'Ver vídeo' : 'Buscar vídeo no YouTube';
+
+        const isGoalMatch = (item.goals || []).includes(state.goal);
+        const doneKey = `${state.place}:${state.activeTab}:${item.name}`;
+        const isDone = Boolean(state.doneExercises && state.doneExercises[doneKey]);
+        if (isDone) doneCount += 1;
 
         const card = document.createElement('article');
         card.className = 'card-surface rounded-2xl p-4 sm:p-5 transition hover:border-[#4b385c]';
 
-        const adaptedTag = adapted
-          ? `<span class="inline-flex items-center rounded-md bg-[#2a1730] border border-[#5b2c63] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f9a8d4]">Adaptado</span>`
+        const goalTag = isGoalMatch
+          ? `<span class="inline-flex items-center rounded-md bg-[#f472b6] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#160912]">Para seu objetivo</span>`
           : '';
+        const adaptedTag = specific
+          ? `<span class="inline-flex items-center rounded-md bg-[#2a1730] border border-[#5b2c63] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f9a8d4]">Adaptado • ${PAIN_SHORT[adaptationPain] || ''}</span>`
+          : (generic
+            ? `<span class="inline-flex items-center rounded-md bg-[#2a1730] border border-[#5b2c63] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f9a8d4]">Adaptação geral • ${PAIN_SHORT[adaptationPain] || ''}</span>`
+            : '');
 
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-[#f472b6]">
-              Movimento ${index + 1} • ${item.reps}
+              Movimento ${index + 1} • ${item.reps} • ~${getExerciseMinutes(item)} min
             </span>
-            ${adaptedTag}
+            <span class="flex flex-wrap justify-end gap-1.5">${goalTag}${adaptedTag}</span>
           </div>
           <h3 class="text-base sm:text-lg font-bold text-white mb-1.5">${finalName}</h3>
           <p class="text-xs sm:text-sm text-[#b8a8c7] leading-relaxed mb-4">${finalDesc}</p>
-          <a
-            href="${ytUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#24162b] hover:bg-[#321e3c] border border-[#4a2854] px-3 py-1.5 text-xs font-bold text-[#f472b6] transition"
-          >
-            <span>▶</span>
-            <span>Ver Vídeo</span>
-          </a>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href="${ytUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#24162b] hover:bg-[#321e3c] border border-[#4a2854] px-3 py-1.5 text-xs font-bold text-[#f472b6] transition"
+            >
+              <span>▶</span>
+              <span>${videoLabel}</span>
+            </a>
+            <button
+              type="button"
+              class="btn-done inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${isDone ? 'bg-[#f472b6] border-[#f472b6] text-[#160912]' : 'bg-[#24162b] hover:bg-[#321e3c] border-[#4a2854] text-[#f9a8d4]'}"
+              aria-pressed="${isDone ? 'true' : 'false'}"
+            >
+              ${isDone ? '✓ Feito' : 'Marcar como feito'}
+            </button>
+          </div>
         `;
+        const doneBtn = card.querySelector('.btn-done');
+        doneBtn.addEventListener('click', () => {
+          if (state.doneExercises[doneKey]) {
+            delete state.doneExercises[doneKey];
+          } else {
+            state.doneExercises[doneKey] = true;
+          }
+          saveState();
+          renderExercises();
+        });
         exerciseList.appendChild(card);
       });
+
+      const label = isDaily ? 'Rotina curta' : 'Rotina completa';
+      routineInfo.textContent = `${label} • ${list.length} exercícios • ~${minutes} min neste foco`;
+      exerciseProgress.textContent = `${doneCount} de ${list.length} feitos`;
+
+      // A duração é por foco (uma aba por dia), não a soma das três abas.
+      summaryDuration.textContent = `~${minutes} min por foco${isDaily ? ' (rotina curta)' : ''}`;
     }
 
     function renderTabs() {
       tabButtons.forEach((btn) => {
         const tab = btn.getAttribute('data-tab');
-        if (tab === state.activeTab) {
+        const isActive = tab === state.activeTab;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) {
           btn.classList.remove('tab-inactive');
           btn.classList.add('tab-active');
         } else {
@@ -729,14 +1088,18 @@
       const labelCount = state.completedCount === 1 ? '1 prática' : `${state.completedCount} práticas`;
       summaryCompleted.textContent = labelCount;
 
-      const painNote = PAIN_LABELS[state.pain];
-      if (painNote) {
-        summaryAdaptationBanner.textContent = painNote;
+      const painNotes = state.pains
+        .map((pain) => PAIN_LABELS[pain])
+        .filter(Boolean);
+      if (painNotes.length > 0) {
+        // Aviso sem alegação médica: dor é sinal para parar e buscar orientação profissional.
+        summaryAdaptationBanner.textContent = `${painNotes.join(' ')} Se sentir dor, pare e procure orientação profissional.`;
         summaryAdaptationBanner.classList.remove('hidden');
       } else {
         summaryAdaptationBanner.classList.add('hidden');
       }
 
+      updateCompleteButton();
       renderTabs();
       renderExercises();
     }
@@ -756,7 +1119,7 @@
       inputName.value = state.name || 'Rafaela Rangel';
       inputGoal.value = state.goal;
       inputPlace.value = state.place;
-      inputPain.value = state.pain;
+      setPainCheckboxes(state.pains);
       inputDay.value = state.day;
     }
 
@@ -773,9 +1136,12 @@
         name: nameVal,
         goal: inputGoal.value,
         place: inputPlace.value,
-        pain: inputPain.value,
+        pains: getSelectedPains(),
         day: inputDay.value,
-        completedCount: 0,
+        // Refazer o diagnóstico NÃO zera o histórico nem a contagem.
+        completedCount: state.completedCount || 0,
+        completedDates: state.completedDates || [],
+        doneExercises: {},
         activeTab: getDefaultTabForGoal(inputGoal.value)
       };
 
@@ -800,11 +1166,55 @@
     });
 
     btnCompleteWorkout.addEventListener('click', () => {
+      if (isTodayCompleted()) {
+        showToast('Prática de hoje já registrada.');
+        return;
+      }
+      state.completedDates.push(todayISO());
       state.completedCount += 1;
       saveState();
       const labelCount = state.completedCount === 1 ? '1 prática' : `${state.completedCount} práticas`;
       summaryCompleted.textContent = labelCount;
+      updateCompleteButton();
       showToast(`Prática registrada! Total: ${labelCount} 🌸`);
+    });
+
+    // Timer de sessão (só nesta sessão; não é salvo no localStorage).
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    function formatTimer(totalSeconds) {
+      const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const ss = String(totalSeconds % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTimer(timerSeconds);
+    }
+
+    btnTimerToggle.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnTimerToggle.textContent = timerSeconds > 0 ? 'Continuar' : 'Iniciar';
+      } else {
+        timerInterval = setInterval(() => {
+          timerSeconds += 1;
+          renderTimer();
+        }, 1000);
+        btnTimerToggle.textContent = 'Pausar';
+      }
+    });
+
+    btnTimerReset.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 0;
+      renderTimer();
+      btnTimerToggle.textContent = 'Iniciar';
     });
 
     if (loadState()) {
