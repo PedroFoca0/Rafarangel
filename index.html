@@ -261,6 +261,34 @@
         </div>
       </div>
 
+      <!-- Histórico e Sequência -->
+      <div class="card-surface rounded-2xl p-5 shadow-xl">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-[#f472b6] mb-4">
+          🌸 Seu histórico
+        </p>
+        <div class="grid grid-cols-3 gap-3 text-center mb-4">
+          <div class="rounded-xl bg-[#120e17] border border-[#352840] px-2 py-3">
+            <span id="history-streak" class="block text-2xl font-extrabold text-white tabular-nums">0</span>
+            <span class="block text-[11px] font-semibold text-[#b8a8c7] mt-0.5">dias seguidos</span>
+          </div>
+          <div class="rounded-xl bg-[#120e17] border border-[#352840] px-2 py-3">
+            <span id="history-week" class="block text-2xl font-extrabold text-white tabular-nums">0</span>
+            <span class="block text-[11px] font-semibold text-[#b8a8c7] mt-0.5">nesta semana</span>
+          </div>
+          <div class="rounded-xl bg-[#120e17] border border-[#352840] px-2 py-3">
+            <span id="history-total" class="block text-2xl font-extrabold text-white tabular-nums">0</span>
+            <span class="block text-[11px] font-semibold text-[#b8a8c7] mt-0.5">práticas no total</span>
+          </div>
+        </div>
+        <p id="history-streak-note" class="text-xs text-[#b8a8c7] leading-relaxed mb-4"></p>
+        <p id="history-month-label" class="text-xs font-bold uppercase tracking-wider text-[#e2d9eb] mb-2"></p>
+        <div class="grid grid-cols-7 gap-1.5 mb-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-[#7c6a8c]">
+          <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
+        </div>
+        <div id="history-calendar" class="grid grid-cols-7 gap-1.5"></div>
+        <p id="history-migration-note" class="hidden mt-3 text-[11px] text-[#b8a8c7] leading-relaxed"></p>
+      </div>
+
       <!-- Timer de Sessão -->
       <div class="card-surface rounded-2xl p-4 sm:p-5 shadow-xl flex items-center justify-between gap-3">
         <div>
@@ -809,6 +837,13 @@
     const summaryDay = document.getElementById('summary-day');
     const summaryCompleted = document.getElementById('summary-completed');
     const summaryDuration = document.getElementById('summary-duration');
+    const historyStreak = document.getElementById('history-streak');
+    const historyStreakNote = document.getElementById('history-streak-note');
+    const historyWeek = document.getElementById('history-week');
+    const historyTotal = document.getElementById('history-total');
+    const historyMonthLabel = document.getElementById('history-month-label');
+    const historyCalendar = document.getElementById('history-calendar');
+    const historyMigrationNote = document.getElementById('history-migration-note');
     const routineInfo = document.getElementById('routine-info');
     const exerciseProgress = document.getElementById('exercise-progress');
     const timerDisplay = document.getElementById('timer-display');
@@ -1079,6 +1114,104 @@
       });
     }
 
+    // Histórico e sequência — sempre na mesma referência de data do registro
+    // de práticas (todayISO, em UTC), para um dia marcado nunca cair no mês
+    // errado por causa do fuso horário.
+    function historyDateParts() {
+      const parts = todayISO().split('-').map(Number);
+      return { year: parts[0], month: parts[1] - 1, day: parts[2] };
+    }
+
+    function historyISOFromParts(year, month, day) {
+      return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+    }
+
+    function historyShiftISO(iso, days) {
+      const parts = iso.split('-').map(Number);
+      return historyISOFromParts(parts[0], parts[1] - 1, parts[2] + days);
+    }
+
+    function historyStats() {
+      const dates = new Set(
+        (state.completedDates || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+      );
+      const today = todayISO();
+      const todayDone = dates.has(today);
+      // A sequência termina hoje quando hoje já foi registrado; se hoje ainda
+      // não foi, ela continua viva quando ontem foi — conta a partir de ontem.
+      let streak = 0;
+      let cursor = todayDone ? today : historyShiftISO(today, -1);
+      if (dates.has(cursor)) {
+        while (dates.has(cursor)) {
+          streak += 1;
+          cursor = historyShiftISO(cursor, -1);
+        }
+      }
+      let weekCount = 0;
+      for (let i = 0; i < 7; i += 1) {
+        if (dates.has(historyShiftISO(today, -i))) weekCount += 1;
+      }
+      return {
+        streak,
+        todayDone,
+        // Viva quando hoje já foi ou quando ainda dá para manter hoje.
+        streakAlive: streak > 0,
+        weekCount,
+        total: Number.isFinite(state.completedCount) ? state.completedCount : 0,
+        dates
+      };
+    }
+
+    function renderHistory() {
+      if (!historyCalendar) return;
+      const stats = historyStats();
+      const { year, month } = historyDateParts();
+
+      historyStreak.textContent = String(stats.streak);
+      historyWeek.textContent = String(stats.weekCount);
+      historyTotal.textContent = String(stats.total);
+      if (stats.streak === 0) {
+        historyStreakNote.textContent = 'Comece quando quiser — cada prática conta. 🌸';
+      } else if (stats.todayDone) {
+        historyStreakNote.textContent = stats.streak === 1
+          ? 'Você já praticou hoje. 🌸'
+          : 'Você já praticou hoje. Continue assim! 🌸';
+      } else {
+        historyStreakNote.textContent = 'Pratique hoje para manter a sequência. 🌸';
+      }
+
+      historyMonthLabel.textContent = new Date(Date.UTC(year, month, 1))
+        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+      historyCalendar.innerHTML = '';
+      const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+      const today = todayISO();
+      for (let i = 0; i < firstWeekday; i += 1) {
+        const blank = document.createElement('span');
+        historyCalendar.appendChild(blank);
+      }
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const iso = historyISOFromParts(year, month, day);
+        const cell = document.createElement('div');
+        cell.textContent = String(day);
+        const isDone = stats.dates.has(iso);
+        const isToday = iso === today;
+        cell.className = 'flex items-center justify-center rounded-lg py-2 text-xs font-semibold tabular-nums '
+          + (isDone ? 'bg-[#f472b6] text-[#160912] ' : 'bg-[#120e17] text-[#b8a8c7] ')
+          + (isToday ? 'ring-2 ring-[#f472b6]' : '');
+        historyCalendar.appendChild(cell);
+      }
+
+      // Dados migrados da v1: o total existe, mas sem datas para o calendário.
+      if (stats.dates.size === 0 && stats.total > 0) {
+        historyMigrationNote.textContent = 'Seu total inclui práticas anteriores — o registro por data começou na nova versão, então os dias antigos não aparecem no calendário.';
+        historyMigrationNote.classList.remove('hidden');
+      } else {
+        historyMigrationNote.classList.add('hidden');
+      }
+    }
+
     function renderDashboard() {
       summaryGreeting.textContent = `Olá, ${state.name} ✨`;
       summaryGoal.textContent = GOAL_LABELS[state.goal] || GOAL_LABELS.core;
@@ -1100,6 +1233,7 @@
       }
 
       updateCompleteButton();
+      renderHistory();
       renderTabs();
       renderExercises();
     }
@@ -1176,6 +1310,7 @@
       const labelCount = state.completedCount === 1 ? '1 prática' : `${state.completedCount} práticas`;
       summaryCompleted.textContent = labelCount;
       updateCompleteButton();
+      renderHistory();
       showToast(`Prática registrada! Total: ${labelCount} 🌸`);
     });
 
